@@ -6,7 +6,6 @@
 #language .icon{width:17px;height:17px}
 #language[lang=ar]{font-size:18px}
 #language:active{transform:translateX(-50%) scale(.94)}
-#tilt[aria-pressed=false]:before{content:attr(aria-label)}
 html[lang=en]{--calligraphy:Vibes,Georgia,serif}
 html[lang=en] :is(h1,h2,.signed,.signature){font-weight:400;word-spacing:normal}
 html[lang=en] #title{font-size:clamp(37px,min(11.7vw,8.8svh),88px);line-height:1.5}
@@ -29,8 +28,8 @@ html[lang=en] #hint{font-size:16px}
 html[lang=en] #whisper{font-size:18px;line-height:1.4}
 html[lang=en] #follow{font-size:15px}
 @media(max-width:400px){
-  #tilt[aria-pressed=false]:before{display:none}
-  #tilt[aria-pressed=false]{padding:0}
+  body:not(.reading) #tilt[aria-pressed=false]:before{content:attr(data-short)}
+  body:not(.reading) #tilt[aria-pressed=false]{padding:0 10px;gap:4px}
   .reading .moon{left:25%}
   .reading #constellation{right:19%;width:39px}
 }
@@ -47,6 +46,7 @@ html[lang=en] #follow{font-size:15px}
   html[lang=en] .end-buttons{font-size:15px;gap:15px}
 }
 @media(max-height:500px) and (orientation:landscape){
+  body:not(.reading) .moon{left:calc(34px + env(safe-area-inset-left));top:34%}
   body:not(.reading) #language{
     left:calc(76px + env(safe-area-inset-left));transform:none;
   }

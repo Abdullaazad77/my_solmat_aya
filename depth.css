@@ -1,10 +1,10 @@
 /* Relative camera planes. A little overscan prevents gaps at the horizon. */
-.lake{transform:scale(1.04)}
+.lake{transform:scale(1.065)}
 #stars{transition:none}
 .moon,#constellation{transition:opacity .5s,top .52s,left .52s,width .52s}
 #intro:not(.opening){transform:perspective(970px) translateY(-3svh) var(--pose,translateZ(0))}
 #letter:not(.revealing):not(.measuring){transform:perspective(1100px) var(--pose,translateZ(0))}
-#tilt[aria-pressed=false]:before{content:"تفعيل الإمالة";font:16px var(--reading)}
+#tilt[aria-pressed=false]:before{content:attr(aria-label);font:16px var(--reading)}
 #tilt[aria-pressed=false]{border-radius:30px;padding:0 12px;gap:6px;background:#0d183bdb}
 .reading #tilt[aria-pressed=false]:before{display:none}
 .reading #tilt[aria-pressed=false]{padding:0}
@@ -82,6 +82,5 @@
   .contents::before{right:auto;left:-1%;width:10%;transform:scaleX(-1)}
 }
 @media(prefers-reduced-motion:reduce){
-  .lake{transform:none!important}
   .moon::after{opacity:.25}
 }

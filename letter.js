@@ -221,6 +221,7 @@ openButton.onclick = async () => {
   $('whisper').hidden=true;
   document.body.classList.add('reading');
   stage = 'opening';
+  requestTiltOnOpen();
   unlockSounds();
   initialVolume();
   music.loop=true;

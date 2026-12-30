@@ -47,6 +47,7 @@ async function connect(port) {
     });
   }
   await send('Runtime.enable');
+  await send('Page.enable');
   return {send, ws};
 }
 
@@ -81,6 +82,15 @@ async function test(send, size) {
   }
   await send('Emulation.setDeviceMetricsOverride',{mobile:width<1000,width,height,deviceScaleFactor:Number(option('dpr',1))});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  if(flag('ios') || flag('denied')){
+    await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      window.motionPrompts=0;
+      DeviceOrientationEvent.requestPermission=DeviceMotionEvent.requestPermission=async()=>{
+        if(!navigator.userActivation.isActive)throw Error('Missing touch activation');
+        window.motionPrompts++;
+        return '${flag('denied')?'denied':'granted'}';
+      };`});
+  }
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:flag('reduced')?'reduce':'no-preference'}]});
   let target=url;
   if(flag('album')){
@@ -115,18 +125,40 @@ async function test(send, size) {
   await evaluate('document.fonts.ready.then(()=>true)');
   await delay(Number(option('start',1300)));
   await capture('initial');
-  if(flag('tilt')){
-    await evaluate("toggleTilt(true);window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:40,gamma:0}));true");
+  async function testTilt(){
+    // No taps, drags or calls into the site's motion code. Include a roll when upright.
+    await evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:40,gamma:0}))");
     for(const [b,g] of [[40,-16],[40,16],[24,0],[56,0]]){
       await evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:"+b+",gamma:"+g+"}))");
       await delay(440);
       const values=await evaluate("[dx,dy]");
       if((g?values[0]*Math.sign(g):values[1]*Math.sign(b-40))<.42)throw Error('Tilt did not respond '+values);
     }
-    await evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:55,gamma:17}))");
+    // Same screen normal (0, -1, 0), with the right edge 14 degrees lower.
+    await evaluate("window.dispatchEvent(new Event('orientationchange'));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:90,gamma:0}));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:270,beta:76,gamma:90}))");
     await delay(500);
+    if(!await evaluate("dx>.45 && document.getElementById('tilt').getAttribute('aria-pressed')==='true' && document.getElementById('whisper').hidden"))throw Error('Upright roll did not move the scene '+await evaluate('[dx,dy,tx,ty]'));
     await capture('tilt');
-    console.log(size,'all four directions OK');
+    if(width>height){
+      await send('Emulation.setDeviceMetricsOverride',{mobile:true,width,height,deviceScaleFactor:1,screenOrientation:{type:'landscapePrimary',angle:90}});
+      await delay(300);
+      await evaluate("window.dispatchEvent(new Event('orientationchange'));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:0,gamma:-40}))");
+      for(const [b,g] of [[-16,-40],[16,-40],[0,-24],[0,-56]]){
+        await evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:"+b+",gamma:"+g+"}))");
+        await delay(440);
+        const values=await evaluate("[dx,dy]");
+        if((b?values[0]*Math.sign(b):values[1]*Math.sign(-40-g))<.42)throw Error('Landscape tilt did not respond '+values);
+      }
+      console.log(size,'rotated screen OK');
+    }
+    console.log(size,'all four directions + upright roll OK');
+  }
+  if(flag('tilt') && !flag('ios'))await testTilt();
+  if(flag('gravity')){
+    await evaluate("window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:0,y:9.8,z:0}}));window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:-2.5,y:9.4,z:0}}))");
+    await delay(500);
+    if(!await evaluate("dx>.45"))throw Error('Missing accelerometer fallback');
+    console.log(size,'gravity fallback OK');
   }
   console.log(size,'initial',await evaluate('[innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight]'));
   if(flag('effects')){
@@ -161,12 +193,17 @@ async function test(send, size) {
     })()`);
   }
   await tap('open');
+  if(flag('ios') || flag('denied')){
+    if(await evaluate('window.motionPrompts')!==1)throw Error('Expected a single permission request on open '+await evaluate("[window.motionPrompts,typeof DeviceOrientationEvent.requestPermission,isSecureContext,tilting,stage,!!baseline]"));
+    if(flag('denied') && !await evaluate("!tilting && !document.getElementById('whisper').hidden"))throw Error('Missing access guidance '+await evaluate("[tilting,document.getElementById('whisper').textContent]"));
+  }
   if(!flag('reduced')){
     await delay(Number(option('at',1450)));
     await capture('opening');
   }
   const ready = "document.getElementById('action').offsetWidth && getComputedStyle(document.getElementById('action')).visibility==='visible'";
   await waitFor(ready);
+  if(flag('ios') && flag('tilt'))await testTilt();
   if(flag('finale')){
     const sounds=await evaluate("Promise.all(Object.values(decoded)).then(a=>a.map(b=>b?.duration))");
     if(sounds.length!==4 || sounds.some(n=>!n))throw Error('Failed to decode sound effects');
