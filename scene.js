@@ -4,6 +4,7 @@ const tr=(ar,en)=>english?en:ar;
 const $ = id => document.getElementById(id);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a,b) => a + Math.random() * (b-a);
+const quietReading=()=>document.body.classList.contains('quiet') && document.body.classList.contains('reading') && !document.body.classList.contains('finale-active');
 
 function addEffect(layer, type, x, y, seconds, properties) {
   const el = document.createElement('i');
@@ -26,7 +27,7 @@ function meteor(x,y) {
   });
 }
 function cascade() {
-  if (motion.matches || document.hidden) return;
+  if (motion.matches || document.hidden || quietReading()) return;
   meteor(79,6);
   setTimeout(() => meteor(42,13),380);
   setTimeout(() => meteor(98,14),810);
@@ -51,8 +52,8 @@ function sparkle(x,y,large=false) {
 
 // Coordinates are relative to the text, so sparks follow line breaks and scroll.
 function pinkInk(x, y, endOfLine) {
-  if (motion.matches || document.hidden) return;
-  const count = endOfLine ? 5 : 2;
+  if (motion.matches || document.hidden || quietReading()) return;
+  const count = effectsQuality.low ? (endOfLine ? 2 : 1) : (endOfLine ? 5 : 2);
   for (let i=0; i<count; i++) {
     const flare = i === 0 || (endOfLine && i === 3);
     const size = flare ? between(7,12) : between(2,4);
@@ -91,7 +92,7 @@ function startSky() {
   }
   function repeat(fn,wait,min,max) {
     setTimeout(()=>{
-      if(!motion.matches && !document.hidden) fn();
+      if(!motion.matches && !document.hidden && !quietReading() && !document.body.classList.contains('finale-active')) fn();
       repeat(fn,between(min,max),min,max);
     },wait);
   }

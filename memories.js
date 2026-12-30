@@ -23,20 +23,50 @@
     return number.format(days) + (suffix >= 3 && suffix <= 10 ? ' أيام' : suffix > 10 ? ' يومًا' : ' يوم') + ' معًا';
   }
 
+  // Count completed months from the original day, clamping shorter months.
+  function calendarSpan(start,now){
+    const atMonth=m=>{
+      const date=new Date(start.getFullYear(),start.getMonth()+m+1,0);
+      date.setDate(Math.min(date.getDate(),start.getDate()));
+      return date;
+    };
+    let months=(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth();
+    if(atMonth(months)>now)months--;
+    const years=Math.floor(months/12);
+    const today=years>0 && calendarDay(atMonth(years*12))===calendarDay(now);
+    return {years,months:months%12,days:calendarDay(now)-calendarDay(atMonth(months)),today,next:atMonth((years+1)*12)};
+  }
   function addClock(dialog, start) {
     const date = dialog.querySelector('time');
     date.textContent = calendar.format(start);
     const clock = dialog.querySelector('.memory-clock');
     clock.innerHTML = units.map(unit => '<span><b></b>'+unit+'</span>').join('');
     const fields = clock.querySelectorAll('b');
+    const countdown=dialog.querySelector('.anniversary');
+    let day,span;
     let timer;
     function tick() {
       clearTimeout(timer);
       if (document.hidden || !dialog.open) return;
       const now = new Date();
-      const elapsed = [calendarDay(now)-calendarDay(start),now.getHours(),now.getMinutes(),now.getSeconds()];
+      if(day!==calendarDay(now)){
+        day=calendarDay(now);
+        span=calendarSpan(start,now);
+        countdown.querySelector('span').textContent=span.today
+          ? tr('اليوم ذكرى لقائنا ♡','Today is our anniversary ♡')
+          : tr('حتى ذكرانا القادمة','Until our next anniversary');
+        countdown.querySelector('time').textContent=calendar.format(span.next);
+      }
+      const remaining=Math.max(0,Math.ceil((span.next-now)/1000));
+      const hms=[Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
+      const days=Math.floor(remaining/86400);
+      const dayText=english ? number.format(days)+(days===1?' day':' days')
+        : days===1?'يوم':days===2?'يومان':number.format(days)+(days%100>=3 && days%100<=10?' أيام':' يومًا');
+      countdown.querySelector('b').textContent=dayText;
+      countdown.querySelector('bdi').textContent=hms.map(n=>twoDigits.format(n)).join(':');
+      const elapsed = [span.years,span.months,span.days,now.getHours(),now.getMinutes(),now.getSeconds()];
       fields.forEach((item,i) => {
-        const text = (i ? twoDigits : number).format(elapsed[i]);
+        const text = (i>=3 ? twoDigits : number).format(elapsed[i]);
         if (item.textContent !== text) item.textContent = text;
       });
       timer = setTimeout(tick,1000-now.getMilliseconds());
@@ -103,6 +133,10 @@
         <svg class="decoration" aria-hidden="true" viewBox="0 0 210 32"><use href="#flourish"/></svg>
         <time></time>
         <div class="memory-clock" role="timer" aria-label="${tr('الوقت منذ تعارفنا','Time since we met')}"></div>
+        <div class="anniversary" role="timer">
+          <span></span> · <time></time>
+          <div><b></b> <bdi dir="ltr"></bdi></div>
+        </div>
       </div>
       <div class="memory-album">
         <div class="memory-frame">
@@ -123,6 +157,7 @@
     album.querySelector('.memory-nav').hidden = photos.length < 2;
     album.querySelector('time').hidden = !start;
     album.querySelector('.memory-clock').hidden = !start;
+    album.querySelector('.anniversary').hidden = !start;
     album.querySelector('.memory-close').onclick = () => album.close();
     album.onclick = event => {
       if (event.target !== album) return;
@@ -141,7 +176,7 @@
     number=new Intl.NumberFormat(locale,{useGrouping:false});
     twoDigits=new Intl.NumberFormat(locale,{minimumIntegerDigits:2});
     calendar=new Intl.DateTimeFormat(locale,{dateStyle:'long',calendar:'gregory'});
-    units=tr(['يوم','ساعة','دقيقة','ثانية'],['Days','Hours','Minutes','Seconds']);
+    units=tr(['سنوات','أشهر','أيام','ساعات','دقائق','ثوانٍ'],['Years','Months','Days','Hours','Minutes','Seconds']);
     clearTimeout(midnight);
     const link = document.getElementById('memory-link');
     const start = parseDay(date);

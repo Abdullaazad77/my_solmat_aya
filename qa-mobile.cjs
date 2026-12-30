@@ -16,7 +16,7 @@ const executable = ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Appl
   .flatMap(s => [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean).map(p => path.join(p,s))).find(p => fs.existsSync(p));
 const file = option('file','index.html');
 if (!executable || !['Love.html','index.html'].includes(file)) throw Error('Expected Chrome or Edge and index.html or Love.html');
-const url = pathToFileURL(path.join(__dirname,file)).href;
+let url = pathToFileURL(path.join(__dirname,file)).href;
 const output = fs.mkdtempSync(path.join(os.tmpdir(),'letter-shots-'));
 const name = option('name','page').replace(/[^a-z0-9_-]/gi,'');
 console.log('Screenshots',output);
@@ -80,8 +80,22 @@ async function test(send, size) {
     await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await delay(80);
   }
-  await send('Emulation.setDeviceMetricsOverride',{mobile:width<1000,width,height,deviceScaleFactor:Number(option('dpr',1))});
+  if(!flag('native'))await send('Emulation.setDeviceMetricsOverride',{mobile:width<1000,width,height,deviceScaleFactor:Number(option('dpr',1))});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  if(flag('icons')){
+    const svg=fs.readFileSync(path.join(__dirname,'heart.svg')).toString('base64');
+    for(const size of [180,192,512]){
+      const data=await evaluate(`(async()=>{
+        const img=new Image();img.src='data:image/svg+xml;base64,${svg}';await img.decode();
+        const canvas=document.createElement('canvas');canvas.width=canvas.height=${size};
+        canvas.getContext('2d').drawImage(img,0,0,${size},${size});
+        return canvas.toDataURL().split(',')[1];
+      })()`);
+      fs.writeFileSync(path.join(__dirname,size===180?'apple-touch-icon.png':'heart-'+size+'.png'),Buffer.from(data,'base64'));
+    }
+    console.log('Rendered home screen icons');
+    return;
+  }
   if(flag('ios') || flag('denied')){
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`
       window.motionPrompts=0;
@@ -112,6 +126,11 @@ async function test(send, size) {
   }
   await send('Page.navigate',{url:target+'?qa='+size});
   await waitFor("document.readyState==='complete' && !!document.getElementById('open')");
+  if(flag('hosted')){
+    const app=await send('Page.getAppManifest');
+    if(!app.data || app.errors?.some(e=>e.critical))throw Error('Manifest validation failed');
+    console.log('Verified hosted app manifest',JSON.parse(app.data).name);
+  }
   if(flag('en')){
     if(flag('album') && await evaluate("document.documentElement.lang!=='en'"))throw Error('Export did not start in English');
     if(await evaluate("document.documentElement.lang==='ar'"))await tap('language');
@@ -123,8 +142,35 @@ async function test(send, size) {
     await evaluate("document.fonts.load('42px Vibes').then(()=>true)");
   }
   await evaluate('document.fonts.ready.then(()=>true)');
+  if(option('sky-time',''))await evaluate("document.body.dataset.sky='"+option('sky-time','night')+"'");
   await delay(Number(option('start',1300)));
   await capture('initial');
+  if(flag('home')){
+    if(await evaluate('!!installPrompt'))console.log('Browser install prompt available');
+    else if(!flag('native')){
+      await tap('install');
+      await waitFor("document.getElementById('home-guide').open");
+      await capture('home');
+      await tap('home-close');
+    }
+    if(await evaluate("document.fullscreenEnabled")){
+      await waitFor("!document.getElementById('home-guide').open");
+      await delay(440);
+      await evaluate("window.flog=[];document.addEventListener('fullscreenerror',()=>flog.push('error'));document.addEventListener('fullscreenchange',()=>flog.push('change'));expand.addEventListener('click',()=>flog.push(navigator.userActivation.isActive?'active':'inactive'),true);const original=document.documentElement.requestFullscreen;document.documentElement.requestFullscreen=async function(){try{return await original.call(this)}catch(e){flog.push(e.message);throw e}};true");
+      await tap('expand');
+      await delay(450);
+      console.log('Fullscreen events',await evaluate("[window.flog,document.getElementById('whisper').textContent,document.fullscreenElement?.nodeName]"));
+      if(await evaluate("flog.includes('error')")){
+        if(!await evaluate("!!document.getElementById('whisper').textContent"))throw Error('Missing fullscreen support guidance');
+        console.log('Browser denied fullscreen, guidance shown');
+      }else{
+        await waitFor("!!document.fullscreenElement");
+        await tap('expand');
+        await waitFor("!document.fullscreenElement");
+        console.log('Fullscreen OK');
+      }
+    }
+  }
   async function testTilt(){
     // No taps, drags or calls into the site's motion code. Include a roll when upright.
     await evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:40,gamma:0}))");
@@ -203,6 +249,31 @@ async function test(send, size) {
   }
   const ready = "document.getElementById('action').offsetWidth && getComputedStyle(document.getElementById('action')).visibility==='visible'";
   await waitFor(ready);
+  if(flag('bookmark') && !flag('reduced')){
+    await delay(3700);
+    const reached=await evaluate("position");
+    await capture('perch');
+    await send('Page.reload');
+    await waitFor("document.readyState==='complete' && document.getElementById('resume')?.offsetWidth>0");
+    await capture('bookmark');
+    await tap('resume');
+    await waitFor("stage==='writing' && position>="+reached);
+    console.log('Typing restored',reached,await evaluate("position"));
+  }
+  if(flag('reader')){
+    if(!flag('reduced') && !await evaluate("!document.getElementById('butterfly').hidden"))throw Error('Butterfly did not emerge');
+    await capture('butterfly');
+    await tap('reader-tools');
+    await waitFor("document.getElementById('reader').open");
+    await tap('calm');
+    await evaluate("document.getElementById('text-size').value='1.15';document.getElementById('speed').value='1.75';document.getElementById('speed').dispatchEvent(new Event('change',{bubbles:true}))");
+    await capture('tools');
+    await tap('reader-done');
+    await delay(1000);
+    if(!await evaluate("quietReading() && !document.querySelector('#ink-sparks .spark') && document.getElementById('butterfly').hidden"))throw Error('Quiet reading failed');
+    await capture('quiet');
+    await tap('reader-tools');await tap('calm');await tap('reader-done');
+  }
   if(flag('ios') && flag('tilt'))await testTilt();
   if(flag('finale')){
     const sounds=await evaluate("Promise.all(Object.values(decoded)).then(a=>a.map(b=>b?.duration))");
@@ -229,7 +300,13 @@ async function test(send, size) {
     await delay(550);
     console.log(size,'writing',await evaluate("({...window.qaSparks,active:document.querySelectorAll('#ink-sparks .spark').length})"));
   }
-  if(flag('full')) await waitFor("!document.getElementById('save').hidden",1400);
+  if(flag('full')){
+    if(flag('signature')){
+      await waitFor("document.getElementById('pen-nib').style.opacity==='1'",1550);
+      await delay(320);await capture('signing');
+    }
+    await waitFor("!document.getElementById('save').hidden",1400);
+  }
   else if(!flag('reduced')) await tap('action');
   await delay(flag('effects') ? 1000 : 540);
   if(flag('effects')){
@@ -244,10 +321,26 @@ async function test(send, size) {
   }
   console.log('reading pane',await evaluate('[pane.scrollTop,pane.clientHeight,pane.scrollHeight]'));
   if(flag('full')&&await evaluate('pane.scrollTop+pane.clientHeight < pane.scrollHeight-3'))throw Error('Auto-scroll did not finish');
+  if(flag('bookmark')){
+    const offset=await evaluate("pane.scrollTop=368;pane.scrollTop");
+    await delay(460);await send('Page.reload');
+    await waitFor("document.readyState==='complete' && document.getElementById('resume')?.offsetWidth>0");
+    await tap('resume');
+    await waitFor("stage==='read' && Math.abs(pane.scrollTop-"+offset+")<8");
+    console.log('Scroll restored',await evaluate('pane.scrollTop'));
+  }
   console.log(size,'letter', await evaluate(`(() => {
     const r = document.getElementById('letter').getBoundingClientRect(), m = document.querySelector('audio');
     return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,chars:document.getElementById('words').textContent.length,playing:m && !m.paused};
   })()`));
+  if(flag('auto')){
+    await waitFor("stage==='finale'",120);
+    await tap('skip-show');
+    await waitFor("document.getElementById('finale').classList.contains('show-vow')");
+    await tap('return');
+    await waitFor("stage==='read'");
+    console.log('Automatic finale + skip + return OK');
+  }
   if(flag('card')){
     await tap('save');
     await waitFor("!document.getElementById('download').hidden && document.getElementById('picture').naturalWidth===1080");
@@ -276,19 +369,60 @@ async function test(send, size) {
     await evaluate("document.getElementById('memories').close()");
     await tap('surprise');
     await waitFor("!document.getElementById('finale').hidden");
+    await evaluate('window.qaStart=performance.now()');
     if(!flag('reduced')){
-      await delay(5150);
-      await capture('fireworks');
+      for(const [at,key] of [[3200,'particles'],[5450,'names'],[9450,'verse'],[12200,'scatter'],[14200,'fireworks']]){
+        await waitFor('performance.now()-window.qaStart>='+at+' || document.getElementById("finale").classList.contains("show-vow")',120);
+        await capture(key);
+      }
     }
     await waitFor("document.getElementById('finale').classList.contains('show-vow')",180);
     await delay(1150);
     await capture('finale');
+    if(flag('forever')){
+      if(flag('reduced'))await tap('promise');
+      await waitFor("document.getElementById('finale').classList.contains('eternal')",230);
+      if(!flag('reduced')){
+        await delay(860);await capture('meeting');
+        await delay(2300);await capture('weave');
+      }
+      await waitFor("document.getElementById('forever').classList.contains('promised')");
+      await delay(flag('reduced')?200:1700);
+      await capture('forever');
+      console.log('Promise visible',await evaluate("[document.getElementById('forever-names').textContent,document.getElementById('letter-back').getBoundingClientRect().bottom,innerHeight]"));
+      await tap('heart-back');
+      await waitFor("document.getElementById('forever').hidden");
+      await delay(810);
+    }
+    if(flag('pulse')){
+      if(!flag('reduced'))await waitFor('performance.now()-window.qaStart>20800');
+      const pulse=await evaluate(`(async()=>{
+        const bond=document.querySelector('.bond'),name=document.getElementById('aya');
+        const r=name.getBoundingClientRect(),under=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        const samples=new Set(),frames=new Set();
+        const src=document.getElementById('heavens'),thumb=document.createElement('canvas');
+        thumb.width=thumb.height=32;
+        const ctx=thumb.getContext('2d',{willReadFrequently:true});
+        for(let i=0;i<22;i++){
+          samples.add(bond.style.transform);
+          ctx.clearRect(0,0,32,32);ctx.drawImage(src,0,0,32,32);
+          frames.add(ctx.getImageData(0,0,32,32).data.join(','));
+          await new Promise(resolve=>setTimeout(resolve,85));
+        }
+        return [samples.size,frames.size,getComputedStyle(under).webkitTapHighlightColor,getComputedStyle(name).userSelect];
+      })()`);
+      console.log('Late pulse, frames, tap color, selection',pulse);
+      if((flag('reduced') ? pulse[1]!==1 : pulse[0]<3 || pulse[1]<3) || pulse[2]!=='rgba(0, 0, 0, 0)' || pulse[3]!=='none')throw Error('Heartbeat or tap highlight failed');
+      await tap('aya');
+      await capture('tap');
+      if(await evaluate("!!getSelection().toString()"))throw Error('Name selected after tap');
+    }
     if(flag('bilingual') && flag('en')){
       await tap('language');
-      await waitFor("stage==='finale' && document.getElementById('her-name').textContent==='اية' && document.documentElement.dir==='rtl'");
+      await waitFor("stage==='finale' && document.getElementById('her-name').textContent==='اية ♡ ازاد' && document.documentElement.dir==='rtl'");
       await capture('arabic-end');
       await tap('language');
-      await waitFor("stage==='finale' && document.getElementById('her-name').textContent==='Aya' && document.documentElement.dir==='ltr'");
+      await waitFor("stage==='finale' && document.getElementById('her-name').textContent==='Aya ♡ Azad' && document.documentElement.dir==='ltr'");
     }
     console.log(size,'end',await evaluate(`[document.getElementById('her-name').textContent,
       document.getElementById('return').getBoundingClientRect().bottom,
@@ -319,12 +453,24 @@ async function main(){
   const profile = fs.mkdtempSync(path.join(os.tmpdir(),'letter-browser-'));
   const browser = spawn(executable,['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--mute-audio','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
   const active = path.join(profile,'DevToolsActivePort');
-  let client;
+  let client,server;
   try {
+    if(flag('hosted')){
+      const files={'/index.html':'text/html;charset=utf-8','/site.webmanifest':'application/manifest+json','/heart-192.png':'image/png','/heart-512.png':'image/png','/apple-touch-icon.png':'image/png'};
+      server=require('node:http').createServer((req,res)=>{
+        const key=req.url.split('?')[0];
+        if(!Object.hasOwn(files,key)){res.writeHead(404);return res.end()}
+        res.writeHead(200,{'Content-Type':files[key]});
+        res.end(fs.readFileSync(path.join(__dirname,'site',key.slice(1))));
+      });
+      await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+      url='http://127.0.0.1:'+server.address().port+'/index.html';
+    }
     for(let i=0;i<120 && !fs.existsSync(active);i++) await delay(100);
     client = await connect(Number(fs.readFileSync(active,'utf8').split('\n')[0]));
     for(const size of sizes) await test(client.send,size);
   } finally {
+    server?.close();
     if(client){
       await client.send('Browser.close').catch(()=>{});
       client.ws.close();

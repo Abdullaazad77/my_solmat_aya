@@ -104,7 +104,7 @@ function motionHelp(){
   motionNotice=tr('افتحي رابط الموقع الآمن (HTTPS) في المتصفح واسمحي بالوصول إلى الحركة.','Open the HTTPS link in your browser and allow motion access.');
   messageInSky(motionNotice);
 }
-async function enableTilt(){
+async function enableTilt(fromButton=false){
   if(asking)return;
   attempted=true;
   if(!window.isSecureContext || !hasMotionAPI)return motionHelp();
@@ -113,7 +113,7 @@ async function enableTilt(){
     if(permissionAPI && await permissionAPI.requestPermission()!=='granted')throw Error();
     toggleTilt(true);
     // A slow first reading must not disable the listeners.
-    noSignal=setTimeout(()=>{if(!baseline && !document.hidden)motionHelp()},4500);
+    if(fromButton)noSignal=setTimeout(()=>{if(!baseline && !document.hidden)motionHelp()},4500);
   }catch{
     toggleTilt(false);
     messageInSky(tr('تعذّر تفعيل الإمالة. اسمحي للموقع بالوصول إلى الحركة في المتصفح ثم حاولي مجددًا.','Allow motion access for this site in your browser, then try again.'));
@@ -122,7 +122,7 @@ async function enableTilt(){
 tilt.onclick=()=>{
   attempted=true;
   if(baseline)toggleTilt(false);
-  else enableTilt();
+  else enableTilt(true);
 };
 // Safari needs a real gesture to show its permission dialog. Keep audio in the same click.
 function requestTiltOnOpen(){

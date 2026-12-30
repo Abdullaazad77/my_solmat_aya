@@ -1,6 +1,6 @@
 'use strict';
 
-const memories={date:'2020-02-08',photos:JSON.parse($('album-data').textContent)};
+const memories={date:'2021-08-10',photos:JSON.parse($('album-data').textContent)};
 function refreshMemories(){renderMemories(memories)}
 refreshMemories();
 
@@ -54,15 +54,26 @@ async function cue(name,volume){
   voice.onended=()=>{playingCues.delete(voice);gain.disconnect();voice.disconnect()};
   voice.start();
 }
+let volumeFrame;
 function scoreRamp(from,to,time){
-  if(!scoreGain){music.volume=to;return}
+  if(!scoreGain){
+    cancelAnimationFrame(volumeFrame);
+    const start=performance.now();
+    const fade=now=>{
+      const t=Math.min(1,Math.max(0,(now-start)/(time*1000)));
+      music.volume=from+(to-from)*t;
+      if(t<1)volumeFrame=requestAnimationFrame(fade);
+    };
+    volumeFrame=requestAnimationFrame(fade);
+    return;
+  }
   const now=mixer.currentTime,level=scoreGain.gain;
   level.cancelScheduledValues(now);
   level.setValueAtTime(from,now);
   level.linearRampToValueAtTime(to,now+time);
 }
-function initialVolume(){scoreRamp(.12,.39,4)}
-function swell(){scoreRamp(scoreGain?.gain.value ?? .39,.69,2.35)}
+function initialVolume(){scoreRamp(.08,quietReading() ? .12 : .39,4)}
+function swell(){scoreRamp(scoreGain?.gain.value ?? music.volume,quietReading() ? .12 : .69,2.35)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stopCues()});
 
 const whisper=$('whisper');
@@ -107,7 +118,7 @@ for(const point of constellation.querySelector('path').getAttribute('d').matchAl
 }
 
 document.addEventListener('pointerdown',e=>{
-  if(motion.matches || e.target.closest('dialog,#finale,button,a,#reading-pane'))return;
+  if(motion.matches || quietReading() || e.target.closest('dialog,#finale,button,a,#reading-pane'))return;
   if(!baseline)shift(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1);
   const x=e.clientX,y=e.clientY;
   sparkle(x,y);
