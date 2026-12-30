@@ -17,8 +17,17 @@
   const labels=[
     ['title','To my love, '],['title span','Aya'],['open .cta','Open the letter'],
     ['greeting','My butterfly…'],['follow','Follow the words ↓'],['surprise','One more thing… '],
-    ['save','Save image'],['her-name','Aya'],['again','Relive this moment '],['return','Back to the letter'],
-    ['download','Download image']
+    ['save','Save image'],['aya','Aya'],['azad','Azad'],['again','Relive this moment '],['return','Back to the letter'],
+    ['reader-title','Reading settings'],['calm-label','Quiet reading'],['reader-done','Continue reading'],
+    ['calm-note','Hold the page still, soften the music and pause effects while reading.'],
+    ['size-label','Text size'],['speed-label','Typing speed'],['skip-show','Skip animation'],
+    ['download','Download image'],['resume','Continue reading'],
+    ['home-heading','On your Home Screen'],['home-close','Done'],
+    ['promise','Forever ∞'],['forever-title','A promise of forever'],['forever-date','August 10, 2021'],
+    ['forever-verse span:nth-child(1)','It was the beginning of the most beautiful part of my life…'],
+    ['forever-verse span:nth-child(2)','And I never want our story to end.'],
+    ['forever-verse span:nth-child(3)','I love you in every age, in every lifetime.'],
+    ['forever-names','Azad ♡ Aya'],['heart-back','Beating heart'],['letter-back','Back to the letter']
   ].map(([selector,en])=>{
     const node=[...document.querySelector('#'+selector).childNodes].find(n=>n.nodeType===3 && n.data.trim());
     return {node,ar:node.data,en};
@@ -40,10 +49,16 @@
     $('download').download=tr('رسالة-حب.png','Love-letter.png');
     $('hint').textContent='';
     updateTiltLabel();
+    updateViewTools();
     updateSound();
     action.querySelector('span').textContent=letter.classList.contains('finished')
       ? tr('من البداية','Start over') : tr('عرض الرسالة كاملة','Read the full letter');
-    vow.innerHTML=tr(arabicVow,'If I had a thousand lives,<br>I’d choose you in every one.');
+    $('reader-tools').title=tr('إعدادات القراءة','Reading settings');
+    $('reader-tools').setAttribute('aria-label',$('reader-tools').title);
+    [...$('reader').querySelectorAll('option')].forEach((o,i)=>{
+      o.textContent=tr(['عادي','كبير','أكبر','بطيئة','عادية','سريعة'],['Normal','Large','Larger','Slow','Normal','Fast'])[i];
+    });
+    vow.innerHTML=tr(arabicVow,'<span>That day, the most beautiful story of my life began.</span><span>If I could turn back time a thousand times,</span><span>I’d choose you every time. ❤️</span>');
     refreshMemories();
   }
   function switchLanguage(){

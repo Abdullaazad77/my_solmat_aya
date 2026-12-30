@@ -1,0 +1,120 @@
+/* The wash lies over the landscape, behind the hand-lit stars and moon. */
+.lake::after{transition:opacity 2s}
+.lake::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:var(--wash);opacity:.92;transition:opacity 1.6s;
+}
+[data-sky=dawn]{
+  --wash:radial-gradient(ellipse 68% 27% at 50% 79%,#fff0ae75,#ffa69c30 53%,transparent),
+    linear-gradient(#824a7b42,#d666ad65 40%,#ff98a882 69%,#ffa09655 81%,#ff95b51a);
+}
+[data-sky=day]{
+  --wash:linear-gradient(#426bb535,#728bdf55 45%,#b4b9f94f 67%,#ffc5ae38 80%,#535abe30);
+}
+[data-sky=sunset]{
+  --wash:radial-gradient(ellipse 80% 31% at 43% 80%,#ffb75187,#ff593233 58%,transparent),
+    linear-gradient(#260a3a12,#a2327840 35%,#fc596a66 68%,#ff7c4625 83%,#e0485621);
+}
+[data-sky=night]{--wash:linear-gradient(#02062830,#16093522 64%,transparent 82%)}
+.finale-active .lake::before{opacity:0}
+#stars,#trails,#petals{transition:opacity 1.15s}
+.finale-active #stars{opacity:0}
+#butterfly{
+  position:fixed;left:0;top:0;width:120px;height:120px;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 0 3px #fff8cd) drop-shadow(0 0 7px #ff479a);
+}
+#reader-tools{position:absolute;top:18px;left:17px;z-index:2;color:var(--rose);border-radius:50%}
+#reader-tools.selected{background:#ffd7c3a1}
+#reader-tools .icon{width:21px;height:21px;stroke-width:1.35}
+#letter.revealing #reader-tools{visibility:hidden}
+#reader{
+  width:min(355px,90vw);max-height:88svh;border-radius:18px;padding:22px 24px;
+  color:var(--ivory);background:linear-gradient(148deg,#111c41 32%,#503250);
+  border:1px solid #d2a269;font:19px/1.55 var(--reading)
+}
+#reader::backdrop{background:#03091bbd}
+#reader-title{color:var(--gold);font-size:32px;padding-bottom:14px}
+#reader label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px}
+#reader select{font:17px var(--reading);color:#351a36;background:#fff0e7;padding:4px 10px;border-radius:10px;min-width:105px}
+#calm{appearance:none;width:50px;height:28px;background:#ffffff24;border:1px solid #f7debfa8;border-radius:20px;cursor:pointer}
+#calm:before{content:"";display:block;width:20px;height:20px;margin:3px;border-radius:50%;background:#fff5df}
+#calm:checked{background:#b03764}
+#calm:checked:before{margin-inline-start:25px}
+#calm-note{font-size:16px;line-height:1.35;text-align:start;color:#ffe2d4;margin-bottom:12px}
+#reader-done{margin-top:20px;background:#ffdecf;color:#70253f;border-radius:24px;padding:6px 24px}
+#words p:not(.signature,.signed){font-size:calc(1em * var(--zoom,1))}
+body.quiet.reading:not(.finale-active) :is(#petals,#trails,#touches,#ink-sparks){opacity:0}
+body.quiet.reading:not(.finale-active) .world{filter:brightness(.56)}
+body.quiet.reading:not(.finale-active) .world *{animation-play-state:paused!important;transform:none!important}
+body.quiet.reading:not(.finale-active) .world .moon{transform:translate(-50%,-50%)!important}
+body.quiet #letter:not(.revealing){transform:none!important}
+body.quiet #words::after{display:none}
+@media(max-height:660px){#reader-tools{top:10px;left:12px}}
+@media(max-height:500px) and (orientation:landscape){
+  #reader-tools{left:16%;top:10px}
+  html[lang=en] #reader-tools{left:auto;right:16%}
+}
+@media(max-height:375px) and (orientation:landscape){
+  #reader-tools,html[lang=en] #reader-tools{left:auto;right:5px;top:4px}
+  html[lang=ar] #reader-tools{left:5px;right:auto}
+}
+
+/* Finale. Use the same positions for the live text and the particle targets. */
+#finale,#finale *,#title,#title span{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+#finale ::selection,#title::selection,#title span::selection{background:transparent}
+#finale{--size:min(80vw,41svh,470px)}
+#finale:not(.instant)::before{animation:nightfall 4.3s both}
+@keyframes nightfall{
+  0%{opacity:0;background:#04041a}
+  23%,38%{opacity:1;background:#04041a}
+  100%{opacity:1;background:#0605249e}
+}
+#finale::before{background:#0605249e}
+#star-heart{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+html[lang] #her-name{
+  display:flex;align-items:center;gap:.16em;padding:0;line-height:1.52;
+  font-size:calc(var(--size)*.153);transform:none;white-space:nowrap;
+  background:none;-webkit-text-fill-color:currentColor;filter:none;
+  text-shadow:0 0 12px #ffb35d80;
+}
+html[lang=en] #her-name{font-size:calc(var(--size)*.135);gap:.24em}
+#her-name .bond{font:normal .86em Georgia,serif;color:#ffadc4;text-shadow:0 0 14px #ff5f95}
+#our-date{color:#ffe3c5;font:normal calc(var(--size)*.057)/1.6 Georgia,serif;white-space:pre;opacity:0;transition:opacity .9s}
+.show-name #our-date{opacity:1}
+#finale .vow{opacity:1;font:clamp(19px,min(5.6vw,3.6svh),34px)/1.65 var(--reading);max-width:94vw}
+html[lang=en] #finale .vow{font-size:clamp(17px,min(4.65vw,3.35svh),30px);line-height:1.5}
+.vow p span{display:block;width:fit-content;margin:auto;opacity:0;transition:opacity 1s}
+.vow .decoration{opacity:0;transition:opacity .8s}
+.show-verse .vow p span,.show-verse .vow .decoration{opacity:1}
+.show-verse:not(.show-vow,.scatter) .vow p span:nth-child(2){transition-delay:1s}
+.show-verse:not(.show-vow,.scatter) .vow p span:nth-child(3){transition-delay:2s}
+#finale.scatter :is(#her-name,#our-date,.vow p span,.decoration){opacity:0;transition:opacity .7s}
+#skip-show{
+  position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  color:#ffe5cf;font:16px var(--reading);padding:0 14px;text-shadow:0 1px 6px #08051b
+}
+.instant *{transition:none!important}
+.ending{gap:clamp(19px,3.8svh,40px)}
+@media(max-height:660px){
+  .vow .decoration{margin:3px auto;width:108px}
+  #finale{--size:min(76vw,39svh)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #finale{--size:min(39vw,61svh)}
+  #finale .vow{max-width:50vw;font-size:clamp(16px,2.95vw,23px);line-height:1.4}
+  html[lang=en] #finale .vow{font-size:clamp(15px,2.45vw,20px)}
+  .ending{gap:3vw}
+  #skip-show{bottom:env(safe-area-inset-bottom)}
+}
+@media(orientation:portrait) and (max-height:675px){
+  #memories{padding-block:15px 12px}
+  #memories .decoration{width:88px;margin-bottom:0}
+  .memory-clock{margin:6px auto;row-gap:6px}
+  .anniversary{margin-top:8px;padding-top:6px;font-size:15px}
+  .memory-nav,.memory-album{margin-top:6px}
+}

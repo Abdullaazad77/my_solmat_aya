@@ -32,13 +32,13 @@ follow.onclick=()=>{
 };
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ar') : null;
 let stage = 'sealed';
-let timer, steps, position = 0;
+let timer, steps, position = 0, loopTimeout;
 
 // Audio always starts as a direct consequence of a tap.
 music.volume = .55;
 function updateSound() {
   setEffectsMuted(music.muted);
-  const ended = music.ended && stage !== 'sealed';
+  const ended = music.ended && stage !== 'sealed' && stage !== 'finale';
   sound.classList.toggle('ended', ended);
   sound.classList.toggle('playing', !music.paused && !music.muted);
   sound.setAttribute('aria-pressed', String(!music.muted && !ended));
@@ -55,7 +55,7 @@ function playMusic() {
 for (const name of ['play','pause','ended','volumechange']) music.addEventListener(name,updateSound);
 sound.onclick = () => {
   unlockSounds();
-  if (stage !== 'sealed' && (music.ended || music.paused)) {
+  if (stage !== 'sealed' && stage !== 'finale' && (music.ended || music.paused)) {
     music.muted = false;
     playMusic();
   } else {
@@ -105,6 +105,20 @@ function writingSteps() {
           ? 'polygon(-8px -8px,105% -8px,105% '+edge+'px,'+x+'px '+edge+'px,'+x+'px '+bottom+'px,-8px '+bottom+'px)'
           : 'polygon(-8px -8px,105% -8px,105% '+bottom+'px,'+x+'px '+bottom+'px,'+x+'px '+edge+'px,-8px '+edge+'px)';
         const last = offset === node.length && node === (p.lastChild.firstChild || p.lastChild);
+        if(p.classList.contains('signed')){
+          // Trace the shaped ink in small strokes, preserving joined Arabic letters.
+          const up=/[الكدAldth]/.test(part);
+          const strokes=6;
+          for(let i=1;i<=strokes;i++){
+            const f=i/strokes;
+            const nib=english?rect.left+rect.width*f:rect.right-rect.width*f;
+            const lift=Math.sin(f*Math.PI)*(up ? .27 : .1);
+            sequence.push({p,clip:english?'inset(-6px '+(box.right-nib)+'px -6px -6px)':'inset(-6px -6px -6px '+(nib-box.left)+'px)',
+              x:nib-origin.left,y:box.top-origin.top+lineHeight*(row+.58-lift+.05*Math.sin(f*6.28)),
+              pen:true,visible:false,pause:last && i===strokes?600:up?32:23});
+          }
+          continue;
+        }
         sequence.push({
           p,clip:last ? 'none' : clip,
           chime:offset===part.length && (node.parentElement.tagName==='EM' || p.classList.contains('signature')),
@@ -121,10 +135,14 @@ function writingSteps() {
 }
 function finish(complete=false) {
   clearTimeout(timer);
-  music.loop=false;
+  const auto=complete && following && !quietReading() && !motion.matches;
+  // Keep the score available through the last line and its fade, even at a loop boundary.
+  if(auto)loopTimeout=setTimeout(()=>music.loop=false,7500);
+  else music.loop=false;
   follow.hidden=true;
   const before=letter.getBoundingClientRect().top;
   stage = 'read';
+  $('pen-nib').style.opacity='0';
   $('ink-sparks').replaceChildren();
   words.style.removeProperty('--pen');
   for (const p of paragraphs) p.style.clipPath = '';
@@ -141,25 +159,32 @@ function finish(complete=false) {
   }
   swell();
   cascade();
+  if(auto)queueSurprise();
+  bookmark.store();
 }
 function ink(step) {
   step.p.style.clipPath = step.clip;
+  const nib=$('pen-nib');
+  nib.style.opacity=step.pen && !quietReading()?'1':'0';
+  if(step.pen)nib.style.transform='translate3d('+(step.x-1)+'px,'+(step.y-34)+'px,0) rotate('+Math.sin(step.x*.27)*6+'deg)';
   words.style.setProperty('--pen-x',step.x+'px');
   words.style.setProperty('--pen-y',step.y+'px');
   words.style.setProperty('--pen',step.pause > 300 ? '0' : '.85');
 }
 function writeNext() {
   if (stage !== 'writing') return;
-  if (position >= steps.length || motion.matches) return finish(position>=steps.length);
+  if($('reader').open || document.hidden){timer=setTimeout(writeNext,180);return}
+  if (motion.matches) return finish();
+  if (position >= steps.length) return finish(true);
   const step = steps[position++];
   followLine(step.y);
   ink(step);
-  if (step.chime) {
+  if (step.chime && !quietReading()) {
     cue('bell',.28);
     if (step.p.classList.contains('signature')) swell();
   }
   if (step.visible) pinkInk(step.x,step.y,step.clip === 'none');
-  timer = setTimeout(writeNext,step.pause);
+  timer = setTimeout(writeNext,step.pause/Number($('speed').value));
 }
 function reflow() {
   trackReading();
@@ -188,6 +213,7 @@ async function unfold() {
   ],{delay:280,duration:720,easing:'ease-in-out',fill:'forwards'});
   await lift.finished;
   flap.style.zIndex = '-1';
+  releaseButterfly();
   const slide = sheet.animate([
     {transform:'translateY(0)'},{transform:'translateY(-116%)'}
   ],{duration:860,easing:ease,fill:'forwards'});
@@ -215,8 +241,11 @@ async function unfold() {
   intro.removeAttribute('style');
 }
 
-openButton.onclick = async () => {
+openButton.onclick=()=>openLetter(false);
+async function openLetter(resuming) {
   if (stage !== 'sealed') return;
+  if(!resuming)bookmark.reset();
+  $('resume').hidden=true;
   openButton.disabled = true;
   $('whisper').hidden=true;
   document.body.classList.add('reading');
@@ -229,8 +258,8 @@ openButton.onclick = async () => {
   if (!music.muted) playMusic();
   for (const p of paragraphs) p.style.clipPath = 'inset(100%)';
   try {
-    if (!motion.matches && intro.animate) {
-      cue('beat',.65);
+    if (!resuming && !motion.matches && intro.animate) {
+      if(!quietReading())cue('beat',.34);
       intro.classList.add('anticipate');
       await new Promise(resolve=>setTimeout(resolve,1120));
       intro.classList.remove('anticipate');
@@ -248,10 +277,13 @@ openButton.onclick = async () => {
     following=true;
     pane.scrollTop=0;
     trackReading();
-    if (motion.matches || !window.CSS?.supports('clip-path','inset(10%)')) finish();
+    pulsePaper();
+    if(resuming)releaseButterfly(true);
+    if (!window.CSS?.supports('clip-path','inset(10%)')) finish();
     else {
-      steps = writingSteps();
-      writeNext();
+      if(!motion.matches)steps=writingSteps();
+      if(resuming)bookmark.restore();
+      if(stage==='writing')writeNext();
     }
   }
 };
@@ -259,6 +291,9 @@ action.onclick = () => {
   if (stage === 'writing') return finish();
   if (stage !== 'read') return;
   stage = 'sealed';
+  bookmark.reset();
+  pulsePaper();
+  clearTimeout(loopTimeout);
   music.pause();
   stopCues();
   music.currentTime = 0;
