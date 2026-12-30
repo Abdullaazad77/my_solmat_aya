@@ -1,0 +1,85 @@
+/* Inherit the lake painting and crop to the branch and the waterline.
+   The two empty containers pass the image to their small animated children. */
+.garden-art,.fireflies{
+  position:absolute;inset:0;pointer-events:none;
+  transition:opacity 1.2s,visibility 1.2s;
+}
+.garden-art,.reflections{background-image:inherit;background-size:0 0;background-repeat:no-repeat}
+.garden-art{--water:16%;--branch-w:58%;--branch-h:49%}
+.bough,.wave{
+  position:absolute;background-image:inherit;background-repeat:no-repeat;
+  -webkit-mask-image:var(--feather);mask-image:var(--feather);
+}
+.bough{
+  top:0;right:0;width:var(--branch-w);height:var(--branch-h);
+  background-position:right top;background-size:172.414% 204.082%;
+  --feather:radial-gradient(ellipse 100% 100% at right top,#000 89%,transparent 100%);
+  transform-origin:98% 4%;
+  animation:sway 10s ease-in-out infinite;
+}
+@keyframes sway{
+  0%,100%{transform:rotate(-.35deg)}
+  35%{transform:rotate(.78deg)}
+  62%{transform:rotate(.13deg)}
+  78%{transform:rotate(.38deg)}
+}
+.reflections{
+  position:absolute;left:0;bottom:0;width:100%;height:var(--water);overflow:hidden;
+  --stretch:625%;
+}
+.wave{
+  inset:0 11%;background-position:center bottom;background-size:128.205% var(--stretch);
+  --feather:radial-gradient(ellipse 49% 65% at 50% 41%,#000 54%,transparent 99%),
+    repeating-linear-gradient(transparent 0,#000 2px 3px,transparent 5px 11px);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  animation:water-drift 4.1s ease-in-out infinite alternate;
+}
+.wave + .wave{
+  animation-duration:5.3s;animation-direction:alternate-reverse;
+  -webkit-mask-position:0 0,0 5px;mask-position:0 0,0 5px;
+}
+@keyframes water-drift{
+  from{transform:translate(-1.7%,0) scaleY(.982);opacity:.58}
+  to{transform:translate(1.7%,1px) scaleY(1.03);opacity:.92}
+}
+.glimmer{
+  position:absolute;height:clamp(2px,.4vh,5px);
+  background:radial-gradient(ellipse,#fffbea 1%,#ffdda6 24%,#ff9b7166 54%,transparent 72%);
+  animation:mirror-light ease-in-out infinite;
+}
+@keyframes mirror-light{
+  0%,65%,100%{transform:translateX(-15%) scaleX(.25);opacity:0}
+  32%{transform:translateX(12%) scaleX(1.18);opacity:.86}
+  50%{transform:translateX(21%) scaleX(.65);opacity:.42}
+}
+.firefly{
+  position:absolute;aspect-ratio:1;border-radius:50%;background:#fffbd3;
+  box-shadow:0 0 3px 1px #ffda70,0 0 9px 3px #ffba4ca6,0 0 18px 6px #ff98452e;
+  animation:firefly-flight ease-in-out infinite;
+}
+@keyframes firefly-flight{
+  0%,100%{opacity:0;transform:translate(0,0) scale(.5)}
+  19%{opacity:.96}
+  31%{opacity:.21;transform:translate(calc(var(--drift)*2vw),-3vh)}
+  48%{opacity:.82}
+  62%{opacity:.12;transform:translate(calc(var(--drift)*4vw),-2vh) scale(.75)}
+  80%{opacity:.86;transform:translate(calc(var(--drift)*2.7vw),-6vh)}
+}
+@media(max-aspect-ratio:9/10){
+  .garden-art{--water:10%;--branch-w:35%;--branch-h:10%}
+  .bough{background-size:285.714% 1000%;animation-duration:7s}
+  .reflections{--stretch:1000%}
+  .firefly:nth-child(n+8){display:none}
+}
+/* Match the painting's wider crop on tablets and the 64% anchor on wide screens. */
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:7/5){
+  .garden-art{left:-16%;right:-16%}
+}
+@media(min-aspect-ratio:21/10){
+  .garden-art{height:56.28vw;top:64%;bottom:auto;transform:translateY(-64%)}
+}
+.finale-active .garden-art,.finale-active .fireflies{opacity:0;visibility:hidden}
+.finale-active :is(.garden-art,.fireflies) *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .garden-art,.fireflies{display:none}
+}

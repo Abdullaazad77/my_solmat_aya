@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1434">
+<title>إلى اية، من ازاد ♡</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="memories.css">
+<link rel="stylesheet" href="gift.css">
+<link rel="stylesheet" href="depth.css">
+<link rel="stylesheet" href="language.css">
+</head>
+<body>
+<div class="world">
+  <div class="lake" aria-hidden="true"></div>
+  <div id="stars" aria-hidden="true"></div>
+  <button class="moon" id="moon" aria-label="همسة من القمر"><img src="moon.webp" alt="" draggable="false"></button>
+  <svg id="constellation" viewBox="0 0 110 94" aria-hidden="true">
+    <path d="M55 26L39 12L21 15L10 32L18 53L55 84L81 63L99 41L95 21L77 10Z"/>
+  </svg>
+  <div id="trails" aria-hidden="true"></div>
+  <div id="petals" aria-hidden="true"></div>
+  <div id="touches" aria-hidden="true"></div>
+</div>
+<output id="whisper" hidden></output>
+<button id="language" class="glass" lang="en" dir="ltr" aria-label="Switch to English">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12H21"/></svg>
+  <span>English</span>
+</button>
+<button id="tilt" class="glass" aria-pressed="false" aria-label="تأثير العمق عند إمالة الهاتف" hidden>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <g transform="rotate(22 12 12)"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18H13"/></g>
+    <path d="M3 10Q2 7 5 5M21 14Q22 17 19 19"/>
+  </svg>
+</button>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="foil">
+      <stop stop-color="#bb7534"/><stop offset=".16" stop-color="#ffedac"/>
+      <stop offset=".32" stop-color="#ce9148"/><stop offset=".51" stop-color="#fff0ae"/>
+      <stop offset=".72" stop-color="#c6863f"/><stop offset=".86" stop-color="#ffe8a2"/><stop offset="1" stop-color="#c4813f"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".2" y2="1">
+      <stop stop-color="#da777e"/><stop offset=".57" stop-color="#ffb7b1"/><stop offset="1" stop-color="#ffe1d2"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".12" y2="1">
+      <stop stop-color="#ee9e99"/><stop offset=".53" stop-color="#ffd1c4"/><stop offset="1" stop-color="#ffe7d4"/>
+    </linearGradient>
+    <linearGradient id="peach" x2=".12" y2="1">
+      <stop stop-color="#fff2db"/><stop offset=".6" stop-color="#ffdecc"/><stop offset="1" stop-color="#ffb5aa"/>
+    </linearGradient>
+    <linearGradient id="lining" x2="0" y2="1">
+      <stop stop-color="#c46a73"/><stop offset="1" stop-color="#ffbeb3"/>
+    </linearGradient>
+    <path id="diamond" d="M0 -8Q1 -1.3 6 0Q1 1.3 0 8Q-1 1.3 -6 0Q-1 -1.3 0 -8Z"/>
+    <path id="heart" d="M0 8C-2 6 -10 1 -10 -4A5.6 5.6 0 0 1 0 -7A5.6 5.6 0 0 1 10 -4C10 1 2 6 0 8Z"/>
+    <g id="sprig">
+      <path d="M0 0C23 -2 46 2 69 -17M17 -1Q30 -4 35 -14M46 -5Q58 -4 67 -7" fill="none" stroke="currentColor" stroke-width="1.15"/>
+      <path d="M31 -9Q30 -18 41 -21Q40 -13 31 -9M24 -1Q17 -10 9 -8Q14 -2 24 -1M38 -2Q43 -12 53 -12Q49 -4 38 -2M50 -6Q51 -17 60 -21Q61 -14 50 -6M58 -9Q67 -23 80 -21Q75 -13 58 -9M55 -5Q64 -11 74 -6Q65 -1 55 -5M29 -1Q35 5 46 3Q37 -3 29 -1"/>
+      <circle cx="6" cy="-1" r="1.6"/><circle cx="48" cy="-17" r="1.7"/><circle cx="22" cy="-11" r="1.6"/>
+    </g>
+    <g id="flourish" fill="currentColor">
+      <use href="#heart" transform="translate(105 17) scale(.75)"/>
+      <use href="#sprig" transform="translate(91 17) scale(-.68 -.68)"/>
+      <use href="#sprig" transform="translate(119 17) scale(.68 -.68)"/>
+      <path d="M0 17L42 16V18ZM210 17L168 16V18Z"/>
+      <use href="#diamond" transform="translate(29 17) scale(.6)"/>
+      <use href="#diamond" transform="translate(181 17) scale(.6)"/>
+    </g>
+    <path id="lid-shape" d="M0 6Q0 0 7 0H393Q400 0 400 6L217 144Q200 156 183 144Z"/>
+    <g id="lid-trim" stroke="url(#foil)" fill="none">
+      <path d="M9 3L186 136Q200 146 214 136L391 3" stroke-width="2"/>
+      <path d="M20 4L188 130Q200 139 212 130L380 4" stroke-width=".85"/>
+    </g>
+    <g id="fine-corner" fill="url(#foil)" color="#d0904e">
+      <use href="#sprig" transform="translate(27 225) rotate(-20) scale(.84)"/>
+      <use href="#diamond" transform="translate(103 189) scale(.8)"/>
+      <use href="#diamond" transform="translate(48 194) scale(.4)"/>
+      <circle cx="92" cy="209" r="2"/>
+      <circle cx="69" cy="186" r="1.25"/>
+    </g>
+  </defs>
+</svg>
+<audio id="music" src="romance.m4a" preload="auto" playsinline></audio>
+<button id="sound" class="glass" aria-label="الصوت" aria-pressed="true" title="كتم الصوت">
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+    <path class="notes" d="M8 17V6L20 3V15M8 10L20 7"/>
+    <ellipse class="notes" cx="5" cy="18" rx="3" ry="2.3" fill="currentColor"/>
+    <ellipse class="notes" cx="17" cy="16" rx="3" ry="2.3" fill="currentColor"/>
+    <path class="silent" d="M3 3L21 21"/>
+    <path class="again" d="M6 4L20 12L6 20Z"/>
+  </svg>
+</button>
+<main>
+  <section id="intro" aria-labelledby="title">
+    <div class="heading">
+      <h1 id="title">إلى حبيبتي <span>اية</span></h1>
+      <svg class="decoration" viewBox="0 0 210 32" aria-hidden="true"><use href="#flourish"/></svg>
+    </div>
+    <button id="open" aria-controls="letter">
+      <span class="float" aria-hidden="true">
+        <span class="envelope">
+          <span class="base"></span>
+          <span id="sheet" class="paper"><svg viewBox="-12 -12 24 24"><use href="#heart"/></svg></span>
+          <svg class="pocket" viewBox="0 0 400 250">
+            <path d="M0 5L186 139Q200 149 214 139L400 5V243Q400 250 393 250H7Q0 250 0 243Z" fill="url(#side)"/>
+            <path d="M0 6L187 140Q200 149 213 140L400 6" fill="none" stroke="#ffe7cb" stroke-width="2"/>
+            <path d="M0 245L170 116H230L400 245" fill="#aa4458" opacity=".19"/>
+            <path d="M0 244L182 112Q200 99 218 112L400 244Q400 250 392 250H8Q0 250 0 244Z" fill="url(#fold)" stroke="#ffead9" stroke-width="1.5"/>
+            <path d="M14 243H386" stroke="url(#foil)" stroke-width="1.5"/>
+            <use href="#fine-corner"/>
+            <use href="#fine-corner" transform="translate(400 0) scale(-1 1)"/>
+            <g fill="url(#foil)"><use href="#diamond" transform="translate(200 217)"/><use href="#diamond" transform="translate(184 217) scale(.45)"/><use href="#diamond" transform="translate(216 217) scale(.45)"/></g>
+          </svg>
+          <span id="flap">
+            <svg class="face" viewBox="0 0 400 250">
+              <use href="#lid-shape" fill="url(#peach)"/>
+              <use href="#lid-trim"/>
+              <g fill="url(#foil)">
+                <path d="M203 27A17 17 0 1 0 216 50A20 20 0 1 1 203 27"/>
+                <use href="#diamond" transform="translate(210 39) scale(.9)"/>
+                <use href="#diamond" transform="translate(222 29) scale(.4)"/>
+                <use href="#diamond" transform="translate(165 44) scale(.55)"/>
+                <use href="#diamond" transform="translate(235 44) scale(.55)"/>
+              </g>
+            </svg>
+            <svg class="inside" viewBox="0 0 400 250"><use href="#lid-shape" fill="url(#lining)"/><use href="#lid-trim"/></svg>
+          </span>
+          <span class="seal"><img src="wax.webp" alt="" draggable="false"></span>
+        </span>
+        <span class="glints"></span>
+      </span>
+      <span class="cta">
+        <svg viewBox="0 0 26 24" class="icon" aria-hidden="true">
+          <path d="M3 9V20Q3 22 5 22H21Q23 22 23 20V9M3 9L13 16L23 9M3 21L10 14M23 21L16 14M3 9L6 6M23 9L20 6"/>
+          <use href="#heart" transform="translate(13 6) scale(.42)" stroke="none" fill="currentColor"/>
+        </svg>
+        افتحي الرسالة
+      </span>
+    </button>
+  </section>
+  <section id="letter" class="paper" aria-labelledby="greeting" hidden>
+    <div class="contents">
+      <h2 id="greeting" tabindex="-1">فراشتي..<svg aria-hidden="true" viewBox="0 0 54 44">
+        <defs><g id="wing"><path d="M26 24C20 9 6 0 3 5S3 24 15 24C5 26 12 42 19 38Q24 36 26 27Z" fill="currentColor"/>
+        <path d="M23 22Q6 2 6 9T12 19ZM23 26Q10 23 15 32T23 26" fill="#ffccb6"/>
+        <path d="M22 22L6 10M23 26L15 33" stroke="currentColor"/></g></defs>
+        <use href="#wing"/><use href="#wing" transform="translate(54 0) scale(-1 1)"/>
+        <path d="M22 11Q27 16 27 24Q27 16 32 11M27 18V33" stroke="currentColor" fill="none" stroke-width="1.8"/>
+      </svg></h2>
+      <svg class="decoration" viewBox="0 0 210 32" aria-hidden="true"><use href="#flourish"/></svg>
+      <div id="reading-pane" tabindex="0" role="region" aria-labelledby="greeting">
+       <div id="words">
+        <p><em>حبيبتي، وأميرتي، ومليكتي،</em> وعزيزتي التي لا تشبه أحدًا في عيني.</p>
+        <p>أنت مدلّلتي، وقرّة عيني، ونبض قلبي، وسكينة روحي حين تضيق بي الحياة. أنت مُهجتي، وأُنسي، وملهمتي، والوجه الذي أجد فيه شيئًا من الطمأنينة كلما أثقلتني الأيام. أنت شخص أحبّه، وذلك الشعور الجميل الذي يجعل للأشياء العادية معنى مختلفًا.</p>
+        <p>أنت صباحي، ومسائي، وليلي ونهاري. أنت فجري وقمري ونجمي، وسمائي التي لا أملّ النظر إليها، وغيمتي البيضاء. أنت كوكبي الصغير الذي تتسع فيه أحلامي، ووجهتي حين تتعدد الطرق، ومرفئي وملاذي حين لا أجد في العالم مكانًا يشبهني.</p>
+        <p>أنت <em>وطن قلبي</em> لأنني لا أحتاج إلى البحث عن شعور الانتماء ما دمت أجد فيك ما يجعلني مطمئنًا. أنت مأمن روحي، وسر ابتسامتي، وأجمل ما خبّأه لي القدر دون أن أعرف كيف أستحقّ كل هذا الجمال. وحكايتي التي أحب أن أعود إليها، وأغلى أوقاتي.</p>
+        <p>أنت قلبي حين يضيق، وروحي حين تتعب، وعيني حين تشتاق، أنت أمنيتي، والدعاء الذي يمر في خاطري كلما رفعت يدي، والفكرة الجميلة التي لا أملّ من استحضارها.</p>
+        <p>ولو خُيّرت بين أن أضعك جوهرةً حول عنقي أو أحتفظ بك في مكان لا تصل إليه الأيدي، لاخترت قلبي؛ فهناك أستطيع أن أحملك دون أن أخشى عليك من ضياع أو انكسار.</p>
+        <p><em>أنت وطني وحكايتي</em> التي كلما قرأتها تمنيت لو أن صفحاتها لا تنتهي. أنت كل تلك الأسماء والمعاني التي حاولت أن أجمعها في كلمات، ومع ذلك أعرف أن الكلمات، مهما كثرت، لن تتسع لكل ما أريد قوله.</p>
+        <p class="signature">أنت أنت، بكل ما فيك، وما عداك تفاصيل.</p>
+        <p class="signed">المحب لك ازاد</p>
+        <div id="ink-sparks" aria-hidden="true"></div>
+       </div>
+      </div>
+      <div class="read-track" aria-hidden="true"><span id="read-progress"></span></div>
+      <button id="follow" hidden>متابعة الكتابة ↓</button>
+      <div class="afterword">
+        <div id="memory-link" hidden></div>
+        <button id="surprise" hidden>باقي شيء صغير لكِ… <span aria-hidden="true">✧</span></button>
+      </div>
+      <div class="actions">
+        <button id="action">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path class="skip" d="M19 6L13 12L19 18M11 6L5 12L11 18"/>
+            <path class="replay" d="M4 11A8 8 0 1 1 6 17M4 5V11H10"/>
+          </svg>
+          <span>عرض الرسالة كاملة</span>
+        </button>
+        <button id="save" hidden aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3V15M6.5 10L12 15.5L17.5 10M4 16V20H20V16"/></svg>
+          حفظ كصورة
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+<section id="finale" aria-labelledby="her-name" hidden>
+  <canvas id="heavens" aria-hidden="true"></canvas>
+  <div class="ending">
+    <div id="star-heart"><h2 id="her-name" tabindex="-1">اية</h2></div>
+    <div class="vow">
+      <p>ولو خُيّرتُ بين ألفِ حياة،<br>لاخترتُكِ في كلّ واحدةٍ منها.</p>
+      <svg class="decoration" viewBox="0 0 210 32" aria-hidden="true"><use href="#flourish"/></svg>
+      <div class="end-buttons">
+        <button id="again">أعيدي اللحظة <span aria-hidden="true">↻</span></button>
+        <button id="return">العودة للرسالة</button>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog id="preview" aria-label="صورة الرسالة">
+  <button class="glass" id="close" aria-label="إغلاق"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+  <img id="picture" alt="صورة تذكارية للرسالة">
+  <div id="hint" role="status"></div>
+  <a id="download" download="رسالة-حب.png" class="cta" hidden>تنزيل الصورة</a>
+</dialog>
+<script id="album-data" type="application/json">[]</script>
+<script src="scene.js"></script>
+<script src="garden.js"></script>
+<script src="memories.js"></script>
+<script src="cues.js"></script>
+<script src="romantic.js"></script>
+<script src="motion.js"></script>
+<script src="letter.js"></script>
+<script src="finale.js"></script>
+<script src="keepsake.js"></script>
+<script src="language.js"></script>
+</body>
+</html>

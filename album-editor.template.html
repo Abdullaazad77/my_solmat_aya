@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c43">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ألبوم هديّة اية</title>
+<style>
+*{box-sizing:border-box}
+html{background:#101c43;color:#fff5e1;font:20px/1.6 Amiri,Georgia,serif}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;
+ padding:calc(30px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
+ background:radial-gradient(ellipse at 50% 120%,#bd6978 0,#463457 41%,transparent 75%),linear-gradient(#0a1334,#1a305e)}
+main{width:min(100%,670px)}
+h1{margin:0;font:700 clamp(38px,8vw,55px)/1.65 Ruqaa,serif}
+p{margin:4px auto 14px;text-wrap:balance}
+.divider{display:flex;align-items:center;justify-content:center;gap:12px;color:#ffdcaa;font:16px serif;margin:9px auto 18px}
+.divider::before,.divider::after{content:"";width:72px;height:1px;background:linear-gradient(90deg,transparent,#ffd79c)}
+.divider::after{transform:rotate(180deg)}
+section{background:linear-gradient(135deg,#fff8eb,#fff1e2 75%,#ffe6db);color:#582438;padding:clamp(18px,5vw,32px);
+ border-radius:14px;box-shadow:0 20px 60px #080b245e;outline:1px solid #c0815c77;outline-offset:-7px}
+button,a,label{font:inherit;touch-action:manipulation;cursor:pointer}
+#picker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;
+ border:1px dashed #c58271;border-radius:10px;padding:17px 12px;background:#fff9f4ad;color:#8d2947}
+#picker:hover,#picker.over{background:#ffebe4;border-color:#872a47}
+#photos{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+strong{font-size:1.08rem}
+svg{width:68px;height:58px}
+#previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(105px,43%),1fr));gap:12px;margin:16px 0}
+#previews:empty,#previews:not(:empty)+#picker svg{display:none}
+#previews:not(:empty)+#picker{padding:6px}
+figure{margin:0;position:relative;padding:4px 4px 10px;background:white;box-shadow:0 2px 6px #672c3722}
+figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.remove{display:grid;place-items:center;position:absolute;top:0;right:0;min-height:44px;min-width:44px;
+ background:none;padding:0;border:0;color:white;font:24px/1 Arial,sans-serif}
+.remove::before{content:"×";border-radius:50%;background:#391022dd;padding:1px;width:27px;height:27px}
+#status{font-size:.9rem;margin:10px auto;color:#77384b}
+#download{display:inline-flex;justify-content:center;align-items:center;gap:10px;text-decoration:none;min-height:50px;
+ background:#912d49;color:#fff7e5;padding:8px 26px;border-radius:40px;border:1px solid #772a44}
+#download svg{width:22px;height:22px}
+#download:not([href]),#picker:has(:disabled){opacity:.55;cursor:default}
+#picker:focus-within,:focus-visible{outline:3px solid #b67f28;outline-offset:4px}
+footer{font-size:.88rem;color:#fff0e5;margin:20px 0 0;text-wrap:balance}
+#language{border:1px solid #f8d79b92;color:inherit;background:#111937a6;border-radius:25px;min-height:44px;padding:0 20px;margin-bottom:18px}
+html[lang=en] h1{font:clamp(38px,7vw,54px)/1.4 Vibes,Georgia,serif}
+html[lang=en] #download{font-size:18px;padding:8px 16px}
+</style>
+</head>
+<body>
+<main>
+  <button id="language" lang="en">English</button>
+  <h1>هديّة ازاد إلى اية</h1>
+  <div class="divider" aria-hidden="true">✦ ♥ ✦</div>
+  <p>اختر حتى ١٢ صورة من ذكرياتكما. ستظهر في الهدية بالترتيب الذي تراه هنا.</p>
+  <section aria-label="صور الهدية">
+    <div id="previews"></div>
+    <label id="picker">
+      <svg viewBox="0 0 80 68" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path transform="rotate(-13 32 36)" d="M10 9H54V60H10Z" fill="#f8cfbe"/>
+        <g transform="rotate(9 45 37)">
+          <path d="M22 7H68V60H22Z" fill="#fffbef"/>
+          <path d="M27 13H63V48H27Z" fill="#fbe0d6"/>
+          <path d="M45 41C18 24 41 15 45 26C51 15 72 24 45 41Z" fill="#b53a55"/>
+        </g>
+        <path d="M13 1V13M7 7H19M73 42V54M67 48H79"/>
+      </svg>
+      <strong id="choose">اختر الصور</strong>
+      <input type="file" accept="image/*" multiple id="photos" aria-describedby="status" disabled>
+    </label>
+    <p id="status" role="status" aria-live="polite">جارٍ تجهيز الهدية…</p>
+    <a id="download" download="Love-with-photos.html" aria-disabled="true">
+      <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3V15M7 10L12 15L17 10M4 16V20H20V16"/>
+      </svg>تنزيل الهدية بالصور
+    </a>
+  </section>
+  <footer>تُجهَّز الصور على جهازك دون رفعها إلى الإنترنت. أرسل إلى اية الملف الذي تنزّله فقط.</footer>
+</main>
+<script>
+'use strict';
+const read = id => document.getElementById(id);
+const photos = read('photos'), previews = read('previews'), link = read('download');
+const statusLine = read('status'), picker = read('picker');
+const album = [], max = 12;
+const start = '<script id="album-data" type="application/json">';
+const end = '<\/script>';
+const marker = start+'[]'+end;
+let page, busy = false;
+let english=false;
+const tr=(ar,en)=>english?en:ar;
+const count=n=>n.toLocaleString(tr('ar-u-nu-arab','en'));
+const langButton=read('language');
+function changeLanguage(){
+  english=!english;
+  document.documentElement.lang=tr('ar','en');
+  document.documentElement.dir=tr('rtl','ltr');
+  langButton.lang=tr('en','ar');
+  langButton.textContent=tr('English','العربية');
+  document.title=tr('ألبوم هديّة اية','Aya’s gift album');
+  document.querySelector('h1').textContent=tr('هديّة ازاد إلى اية','From Azad to Aya');
+  document.querySelector('section').setAttribute('aria-label',tr('صور الهدية','Gift photos'));
+  document.querySelector('main>p').textContent=tr('اختر حتى ١٢ صورة من ذكرياتكما. ستظهر في الهدية بالترتيب الذي تراه هنا.','Choose up to 12 photos of your time together. They’ll appear in the gift in this order.');
+  document.querySelector('footer').textContent=tr('تُجهَّز الصور على جهازك دون رفعها إلى الإنترنت. أرسل إلى اية الملف الذي تنزّله فقط.','Your photos stay on this device. Just send Aya the file you download.');
+  link.lastChild.nodeValue=tr('تنزيل الهدية بالصور','Download gift with photos');
+  previews.querySelectorAll('img').forEach(img=>img.alt=tr('معاينة الصورة','Photo preview'));
+  previews.querySelectorAll('.remove').forEach(b=>b.setAttribute('aria-label',tr('حذف الصورة','Remove photo')));
+  if(page)update();
+  else statusLine.textContent=tr('تعذّر تحميل الهدية. افتح النسخة الكاملة من محرّر الألبوم.','Couldn’t load the gift. Open the complete album editor.');
+  try{localStorage.setItem('aya-language',document.documentElement.lang)}catch{}
+}
+langButton.onclick=changeLanguage;
+
+function setReady() {
+  busy = false;
+  photos.disabled = album.length === max;
+  langButton.disabled=false;
+  read('choose').textContent = photos.disabled ? tr('اكتمل الألبوم','Album full') : album.length ? tr('إضافة صور','Add photos') : tr('اختر الصور','Choose photos');
+  previews.querySelectorAll('button').forEach(b=>b.disabled=false);
+}
+function clearDownload(){
+  if(link.hasAttribute('href')) URL.revokeObjectURL(link.href);
+  link.removeAttribute('href');
+  link.setAttribute('aria-disabled','true');
+}
+function update(message=''){
+  clearDownload();
+  if(album.length) {
+    const html = page.replace(marker,()=>start+JSON.stringify(album)+end)
+      .replace('<html lang="ar"',english?'<html data-default="en" lang="ar"':'<html lang="ar"');
+    link.href = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    link.removeAttribute('aria-disabled');
+  }
+  statusLine.textContent = message || (album.length ? tr('عدد الصور المختارة ' + count(album.length) + ' من ١٢',count(album.length)+' of 12 photos selected') : tr('يمكنك اختيار أكثر من صورة معًا.','You can select several photos at once.'));
+  setReady();
+}
+async function compress(file){
+  if(!file.size || file.type==='image/svg+xml') throw Error('Unsupported photo');
+  const url = URL.createObjectURL(file);
+  const img = new Image(), canvas = document.createElement('canvas');
+  try{
+    img.src = url;
+    await img.decode();
+    const ratio = Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width = Math.max(1,Math.round(img.naturalWidth*ratio));
+    canvas.height = Math.max(1,Math.round(img.naturalHeight*ratio));
+    const ctx = canvas.getContext('2d',{alpha:false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const result = canvas.toDataURL('image/jpeg',.83);
+    if(!result.startsWith('data:image/jpeg;base64,')) throw Error('JPEG conversion failed');
+    return result;
+  }finally{
+    canvas.width = canvas.height = 0;
+    img.removeAttribute('src');
+    URL.revokeObjectURL(url);
+  }
+}
+function appendPhoto(data){
+  const item = document.createElement('figure');
+  const image = new Image();
+  image.alt = tr('معاينة الصورة','Photo preview');
+  image.src = data;
+  const remove = document.createElement('button');
+  remove.className = 'remove';
+  remove.setAttribute('aria-label',tr('حذف الصورة','Remove photo'));
+  remove.onclick = () => {
+    if(busy) return;
+    const index = [...previews.children].indexOf(item);
+    album.splice(index,1);
+    item.remove();
+    update();
+    (previews.children[index]?.querySelector('button') || photos).focus();
+  };
+  remove.disabled = busy;
+  item.append(image,remove);
+  previews.append(item);
+  album.push(data);
+}
+async function load(files){
+  if(busy || !page || !files.length) return;
+  busy = true;
+  langButton.disabled=true;
+  photos.disabled = true;
+  previews.querySelectorAll('button').forEach(b=>b.disabled=true);
+  clearDownload();
+  const notes = new Set();
+  for(const file of files){
+    if(album.length === max){notes.add(tr('يمكنك إضافة ١٢ صورة فقط.','The album holds up to 12 photos.'));break}
+    statusLine.textContent = tr('جارٍ تجهيز الصورة ','Preparing photo ')+count(album.length+1)+'…';
+    try{appendPhoto(await compress(file))}
+    catch{notes.add(tr('تعذّر فتح بعض الصور. جرّب صيغة JPG أو PNG.','Some photos could not be opened. Try JPG or PNG.'))}
+  }
+  update([...notes].join(' '));
+}
+photos.onchange = () => {const files = [...photos.files]; photos.value=''; load(files)};
+picker.ondragover = event => {event.preventDefault();picker.classList.add('over')};
+picker.ondragleave = () => picker.classList.remove('over');
+picker.ondrop = event => {event.preventDefault();picker.classList.remove('over');load([...event.dataTransfer.files])};
+
+try{
+  const binary = atob('__GIFT_BASE64__');
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<bytes.length;i++) bytes[i]=binary.charCodeAt(i);
+  const gift = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(!gift.includes(marker)) throw Error('Missing album');
+  page = gift;
+  // Reuse the gift's bundled Arabic typefaces without another download.
+  for(const [family,weight] of [['Amiri',400],['Ruqaa',700],['Vibes',400]]){
+    const source = page.match(new RegExp('font-family:'+family+';src:url\\((data:font/ttf;base64,[^)]*)\\)'));
+    if(source && document.fonts) document.fonts.add(new FontFace(family,'url('+source[1]+')',{weight:String(weight)}));
+  }
+  update();
+}catch{
+  statusLine.textContent = 'تعذّر تحميل الهدية. افتح النسخة الكاملة من محرّر الألبوم.';
+}
+try{if(localStorage.getItem('aya-language')==='en')changeLanguage()}catch{}
+</script>
+</body>
+</html>

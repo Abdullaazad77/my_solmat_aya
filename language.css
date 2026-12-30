@@ -1,0 +1,74 @@
+@font-face{font-family:Vibes;src:url(GreatVibes.ttf) format('truetype');font-weight:400;font-display:swap}
+#language{
+  left:50%;transform:translateX(-50%);border-radius:30px;gap:6px;padding:0 13px;
+  font:16px/1.2 Amiri,Georgia,serif;z-index:5;white-space:nowrap;
+}
+#language .icon{width:17px;height:17px}
+#language[lang=ar]{font-size:18px}
+#language:active{transform:translateX(-50%) scale(.94)}
+#tilt[aria-pressed=false]:before{content:attr(aria-label)}
+html[lang=en]{--calligraphy:Vibes,Georgia,serif}
+html[lang=en] :is(h1,h2,.signed,.signature){font-weight:400;word-spacing:normal}
+html[lang=en] #title{font-size:clamp(37px,min(11.7vw,8.8svh),88px);line-height:1.5}
+html[lang=en] #title span,html[lang=en] #her-name{padding:.14em .22em .3em}
+html[lang=en] .cta{font-size:clamp(18px,2.5svh,23px);padding:12px 28px}
+html[lang=en] #greeting{font-size:clamp(29px,min(8.6vw,4.9svh),42px)}
+html[lang=en] #words{font-size:clamp(18px,min(5vw,2.6svh),23px);line-height:1.5}
+html[lang=en] #words .signature{font-size:1.04em;font-family:var(--reading);font-style:italic;line-height:1.44}
+html[lang=en] #words .signed{font-size:1.32em;line-height:1.55}
+html[lang=en] #read-progress{transform-origin:left}
+html[lang=en] .actions button,html[lang=en] #letter.finished #memory-link button{font-size:16px}
+html[lang=en] #surprise{font-size:18px;padding:8px 18px}
+html[lang=en] :is(.skip,.memory-nav svg){transform:scaleX(-1);transform-origin:center}
+html[lang=en] #save:before{margin:0 6px 0 0}
+html[lang=en] .memory-clock{font-size:14px}
+html[lang=en] #her-name{font-size:calc(var(--size)*.24);transform:translate(-4%,-3%)}
+html[lang=en] .vow{font-size:clamp(20px,min(5.8vw,3.8svh),38px);line-height:1.4}
+html[lang=en] .end-buttons{font-size:17px;gap:20px}
+html[lang=en] #hint{font-size:16px}
+html[lang=en] #whisper{font-size:18px;line-height:1.4}
+html[lang=en] #follow{font-size:15px}
+@media(max-width:400px){
+  #tilt[aria-pressed=false]:before{display:none}
+  #tilt[aria-pressed=false]{padding:0}
+  .reading .moon{left:25%}
+  .reading #constellation{right:19%;width:39px}
+}
+@media(max-width:350px){
+  .reading .moon{left:28%}
+  .reading #constellation{right:22%}
+  #language{gap:4px;padding:0 9px}
+  #language .icon{display:none}
+  html[lang=en] .actions{gap:8px}
+  html[lang=en] .actions button{font-size:15px}
+  html[lang=en] .actions .icon{width:14px}
+  html[lang=en] .contents:after{width:12%}
+  html[lang=en] #surprise{font-size:16px}
+  html[lang=en] .end-buttons{font-size:15px;gap:15px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body:not(.reading) #language{
+    left:calc(76px + env(safe-area-inset-left));transform:none;
+  }
+  .reading:not(.finale-active) #language{
+    left:calc(34px + env(safe-area-inset-left));top:58%;width:50px;padding:0;font-size:13px
+  }
+  .reading #language .icon{display:none}
+  .reading #language[lang=ar]{font-size:15px}
+  html[lang=en] #title{font-size:9svh}
+  html[lang=en] #greeting{font-size:clamp(19px,3.7vw,30px)}
+  html[lang=en] #greeting svg{display:none}
+  html[lang=en] .contents::before{left:auto;right:-1%;transform:none}
+  html[lang=en] .contents::after{left:auto;right:-2%;transform:scaleY(-1)}
+  html[lang=en] #follow{right:auto;left:12%}
+  html[lang=en] #words{font-size:16px}
+  html[lang=en] .cta{font-size:16px;padding:7px 22px}
+  html[lang=en] #surprise{font-size:15px;padding:6px 9px;line-height:1.2}
+  html[lang=en] #letter.finished #memory-link button{font-size:14px;line-height:1.2}
+  html[lang=en] .actions button{font-size:14px}
+  html[lang=en] .end-buttons{font-size:15px;gap:10px}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:690px){
+  html[lang=en] #surprise span{display:none}
+  html[lang=en] #letter .contents{grid-template-columns:minmax(0,1fr) 36%}
+}
